@@ -23,4 +23,12 @@ if command -v gnome-keyring-daemon >/dev/null 2>&1; then
       -e '/^session[[:space:]]\+include[[:space:]]\+system-local-login/a -session   optional     pam_gnome_keyring.so    auto_start' \
       "$pam_login_file"
   fi
+
+  # A bare window manager does not start the Secret Service for apps like the mail client, a full desktop does
+  if systemctl --user is-enabled --quiet gnome-keyring-daemon.service 2>/dev/null; then
+    log_status "The keyring service already starts with the session, skipping"
+  else
+    log_progress "Starting the keyring service with the session"
+    systemctl --user enable --now gnome-keyring-daemon.service || log_warn "Could not enable the keyring service, run: systemctl --user enable --now gnome-keyring-daemon.service"
+  fi
 fi
