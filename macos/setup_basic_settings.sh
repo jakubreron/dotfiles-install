@@ -15,6 +15,9 @@ else
   defaults write NSGlobalDomain KeyRepeat -int 1 # Set a fast keyboard repeat rate
   defaults write NSGlobalDomain InitialKeyRepeat -int 15
 
+  log_progress "Turning on natural scrolling (Karabiner flips it back for the mouse and the trackpoint)"
+  defaults write NSGlobalDomain com.apple.swipescrolldirection -bool true # Natural scrolling for the touchpad, applies after the next login
+
   log_progress "Showing hidden files, all extensions and the path bar in Finder"
   defaults write com.apple.finder AppleShowAllFiles -bool true
   defaults write NSGlobalDomain AppleShowAllExtensions -bool true
