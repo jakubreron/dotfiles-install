@@ -76,7 +76,7 @@ log_warn "2. Import Yomitan settings from $DI_VOIDRICE_DIR/.config/yomitan and d
 log_warn "3. Restore uBlock Origin settings from $DI_VOIDRICE_DIR/.config/ublock"
 log_warn "4. In Firefox, download Chinese, Japanese and Korean for offline translation (Settings > General > Translations > Download languages)"
 if [[ "$OS" = "Darwin" ]]; then
-  log_warn "5. In System Settings > Privacy & Security > Accessibility, allow Alacritty and karabiner_console_user_server (the close-notification keybind presses a notification button through them)"
+  log_warn "5. In System Settings > Privacy & Security > Accessibility, allow Alacritty, Karabiner-Console-User-Server and Karabiner-Core-Service (the close-notification keybind presses a notification button through them), and enable Karabiner-Elements Privileged Daemons v3 under Login Items & Extensions"
 fi
 
 log_progress "Last steps that need you, everything above ran unattended"
