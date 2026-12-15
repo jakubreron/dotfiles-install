@@ -26,7 +26,5 @@ EOF
     gpgconf --kill gpg-agent
   fi
 
-  import_gpg_keys
-
-  log_warn "On the first signed commit, tick 'Save in Keychain' in the passphrase prompt"
+  log_warn "Commits are signed with the SSH keys, GPG only asks for a passphrase when you encrypt or decrypt: tick 'Save in Keychain' the first time"
 fi

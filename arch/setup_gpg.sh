@@ -42,6 +42,4 @@ EOF
     log_progress "Restarting gpg-agent"
     gpgconf --kill gpg-agent
   fi
-
-  import_gpg_keys
 fi

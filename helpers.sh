@@ -230,42 +230,6 @@ enroll_fingerprints() {
   fi
 }
 
-gpg_key_missing() {
-  local gpg_key_id
-  gpg_key_id="$(git config --includes -f "$1" user.signingkey)"
-
-  [[ -n "$gpg_key_id" ]] && ! gpg --list-secret-keys "$gpg_key_id" >/dev/null 2>&1
-}
-
-import_gpg_key() {
-  local git_config_file="$1" gpg_key_file="$2"
-
-  log_progress "Checking the GPG key configured in $git_config_file"
-  if gpg_key_missing "$git_config_file"; then
-    if [[ -f "$gpg_key_file" ]]; then
-      log_progress "Importing GPG key from $gpg_key_file (passphrase is in Bitwarden)"
-      gpg --import "$gpg_key_file"
-    else
-      log_warn "GPG key not found, restore it from Bitwarden and run: gpg --import <file>"
-    fi
-  else
-    log_status "GPG key is already in the keyring or not configured, skipping"
-  fi
-}
-
-import_gpg_keys() {
-  log_progress "Importing GPG keys for $OS"
-
-  case "$OS" in
-  Darwin)
-    import_gpg_key "$XDG_CONFIG_HOME/git/config_macos" "$XDG_CONFIG_HOME/git/work-gpg-key.asc"
-    ;;
-  Linux)
-    import_gpg_key "$XDG_CONFIG_HOME/git/config_linux" "$XDG_CONFIG_HOME/git/personal-gpg-key.asc"
-    ;;
-  esac
-}
-
 ssh_key_missing() {
   [[ ! -f "$1" ]]
 }
@@ -304,37 +268,28 @@ write_ssh_key_from_bitwarden() {
 }
 
 fetch_keys_from_bitwarden() {
-  local git_config_file gpg_bitwarden_item answer bitwarden_attempt ssh_key_entry
+  local answer bitwarden_attempt ssh_key_entry
   local bitwarden_max_attempts=3
-  local gpg_missing=false
   local -a ssh_key_entries
   local -a missing_ssh_key_entries=()
 
   case "$OS" in
   Darwin)
-    git_config_file="$XDG_CONFIG_HOME/git/config_macos"
-    gpg_bitwarden_item="work-git"
     ssh_key_entries=("work-git|$HOME/.ssh/id_ed25519_work" "personal-git|$HOME/.ssh/id_ed25519")
     ;;
   Linux)
-    git_config_file="$XDG_CONFIG_HOME/git/config_linux"
-    gpg_bitwarden_item="personal-git"
     ssh_key_entries=("personal-git|$HOME/.ssh/id_ed25519")
     ;;
   esac
 
-  log_progress "Checking whether the SSH and GPG keys need to be fetched from Bitwarden"
+  log_progress "Checking whether the SSH keys need to be fetched from Bitwarden"
   for ssh_key_entry in "${ssh_key_entries[@]}"; do
     if ssh_key_missing "${ssh_key_entry#*|}"; then
       missing_ssh_key_entries+=("$ssh_key_entry")
     fi
   done
-  if gpg_key_missing "$git_config_file"; then
-    gpg_missing=true
-  fi
-
-  if [[ ${#missing_ssh_key_entries[@]} -eq 0 ]] && ! $gpg_missing; then
-    log_status "SSH and GPG keys are already in place, skipping the Bitwarden fetch"
+  if [[ ${#missing_ssh_key_entries[@]} -eq 0 ]]; then
+    log_status "SSH keys are already in place, skipping the Bitwarden fetch"
     return 0
   fi
 
@@ -351,7 +306,7 @@ fetch_keys_from_bitwarden() {
     return 0
   fi
 
-  read -r -p "Keys are missing (SSH: ${#missing_ssh_key_entries[@]}, GPG: $gpg_missing), fetch them from Bitwarden now? [y/N] " answer || {
+  read -r -p "SSH keys are missing (${#missing_ssh_key_entries[@]}), fetch them from Bitwarden now? [y/N] " answer || {
     log_status "No input available, skipping the Bitwarden fetch"
     return 0
   }
@@ -381,12 +336,11 @@ fetch_keys_from_bitwarden() {
   for ssh_key_entry in "${missing_ssh_key_entries[@]}"; do
     log_progress "Writing the SSH key from Bitwarden item ${ssh_key_entry%%|*}"
     write_ssh_key_from_bitwarden "${ssh_key_entry%%|*}" "${ssh_key_entry#*|}"
+    if [[ "$OS" == "Darwin" && -f "${ssh_key_entry#*|}" ]]; then
+      log_progress "Adding ${ssh_key_entry#*|} to the ssh-agent and the Keychain (git signs commits with it)"
+      ssh-add --apple-use-keychain "${ssh_key_entry#*|}"
+    fi
   done
-
-  if $gpg_missing; then
-    log_progress "Importing GPG key from Bitwarden item $gpg_bitwarden_item"
-    bw get notes "$gpg_bitwarden_item" | gpg --import
-  fi
 
   log_progress "Locking the Bitwarden vault"
   bw lock >/dev/null 2>&1
