@@ -21,8 +21,8 @@ declare -xr DI_MACOS_ONLY_PATH_NAME="Library"
 declare -xr DI_PKGLISTS_DIR="$DI_DOTFILES_DIR/pkglists"
 declare -xr DI_PKGLISTS_REPO="https://github.com/jakubreron/pkglists.git"
 
-declare -xr DI_VIMWIKI_DIR="$DI_DOTFILES_DIR/vimwiki"
-declare -xr DI_VIMWIKI_REPO="https://github.com/jakubreron/vimwiki.git"
+declare -xr DI_NOTES_DIR="$DI_DOTFILES_DIR/notes"
+declare -xr DI_NOTES_REPO="https://github.com/jakubreron/notes.git"
 
 declare -xr DI_UNIVERSAL_DIR="$DI_DOTFILES_DIR/universal"
 declare -xr DI_UNIVERSAL_REPO="https://github.com/jakubreron/universal.git"
