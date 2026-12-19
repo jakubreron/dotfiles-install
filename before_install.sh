@@ -156,8 +156,9 @@ fi
 if command -v git >/dev/null 2>&1; then
   clone_git_repo "$DI_VOIDRICE_REPO" "$DI_VOIDRICE_DIR"
   clone_git_repo "$DI_PKGLISTS_REPO" "$DI_PKGLISTS_DIR"
-  clone_git_repo "$DI_NOTES_REPO" "$DI_NOTES_DIR"
   clone_git_repo "$DI_NVIM_REPO" "$DI_NVIM_DIR"
+  # the notes can hold confidential things: work machines only
+  [[ "$DI_PKG_TYPE" == "work" ]] && clone_git_repo "$DI_NOTES_REPO" "$DI_NOTES_DIR"
 
   for dir in $DI_VOIDRICE_DIR/.local/bin/*/; do
     dir_name=$(basename "$dir")
