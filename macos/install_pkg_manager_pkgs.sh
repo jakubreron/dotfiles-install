@@ -10,3 +10,9 @@ ln -sfn "$DI_PKGLISTS_DIR/homebrew-casks" "$(brew --repository)/Library/Taps/loc
 
 log_progress "Installing dotfiles packages"
 brew bundle install --file "$DI_PKGLISTS_DIR/$DI_PKG_TYPE/Brewfile"
+
+# These apps are unsigned, so Gatekeeper blocks them while they carry the quarantine flag; clearing it is the "Open Anyway" step
+log_progress "Clearing the quarantine flag of the unsigned apps"
+for app in Alacritty Chromium; do
+  [[ -d "/Applications/$app.app" ]] && xattr -dr com.apple.quarantine "/Applications/$app.app"
+done
